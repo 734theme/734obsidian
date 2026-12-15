@@ -12,13 +12,12 @@
  *   embeds       web pages, images, and video inside notes.
  *   workspace    sidebar, ribbon, titlebar, and vault profile surfaces.
  *   plugins      kanban lane width and checkboxes, jira table text size.
- *   bullets      nested list markers: circle, diamond, square, triangle.
+ *   lists        style nested markers with hover and collapse states.
  *   caret        blue in light mode; dark mode keeps obsidian's own.
  *   link icons   page glyph before vault links, globe before web links.
  *   tabs         active tab as an outlined pill, no dividers between tabs.
  *   scrollbars   transparent track, floating thumb.
- *
- * every text color clears wcag aa (4.5:1) against the surface it sits on.
+ *   check out the spacing, so statisfying!
  */
 
 
@@ -46,12 +45,12 @@ body {
   --font-interface-theme: var(--font-text-theme);
 
   /* heading sizes, h1 through h6. */
-  --h1-size: 2rem;
-  --h2-size: 1.8rem;
-  --h3-size: 1.6rem;
+  --h1-size: 1.5rem;
+  --h2-size: 1.5rem;
+  --h3-size: 1.5rem;
   --h4-size: 1.5rem;
-  --h5-size: 1.4rem;
-  --h6-size: 1.3rem;
+  --h5-size: 1.5rem;
+  --h6-size: 1.5rem;
 
   --line-height: 1.5;
   --max-width: 90%;
@@ -61,8 +60,6 @@ body {
   --tab-pill-radius: 6px;
   --link-icon-size: 1.05em;
   --link-icon-gap: 0.38em;
-  --bullet-size: 0.75em;
-  --bullet-gap: 0.70em;
 
   /* note width. --file-line-width is the text column, --file-margins the
      gutter on each side, clamped between 50px and 600px. */
@@ -190,7 +187,7 @@ body.is-mobile {
   --h1-color: #1a5fb4;
   --h2-color: #813d9c;
   --h3-color: #1b8553;
-  --h4-color: #b84100;
+  --h4-color: #756300;
   --h5-color: #8f6238;
   --h6-color: #5e5c64;
 
@@ -439,72 +436,88 @@ body:not(.is-mobile)
   font-size: 14px;
 }
 
-/* nested bullet shapes: circle, diamond, square, triangle, all the same
-   optical area. levels 5-8 repeat. each selector covers live preview, then
-   reading view; deeper reading-view levels win on specificity. */
-.markdown-source-view.mod-cm6 :is(.HyperMD-list-line-1, .HyperMD-list-line-5),
-.markdown-rendered ul > li:not(.task-list-item),
-.markdown-rendered ul ul ul ul ul > li:not(.task-list-item) {
-  --bullet-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='6.5' fill='black'/%3E%3C/svg%3E");
+/* bullet sizes, shapes, and interaction states. */
+body {
+  --list-indent: 2em;
+  --list-spacing: 0.075em;
+  --list-bullet-border: none;
+  --list-bullet-radius: 50%;
+  --list-bullet-size: 0.3em;
+  --list-bullet-size-alt: calc(var(--list-bullet-size) / 2);
+  --list-bullet-transform: none;
+  --list-numbered-style: decimal;
 }
 
-.markdown-source-view.mod-cm6 :is(.HyperMD-list-line-2, .HyperMD-list-line-6),
-.markdown-rendered ul ul > li:not(.task-list-item),
-.markdown-rendered ul ul ul ul ul ul > li:not(.task-list-item) {
-  --bullet-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,3.85 20.15,12 12,20.15 3.85,12' fill='black'/%3E%3C/svg%3E");
+body:not(.ul-marker-restore) .markdown-rendered .has-list-bullet .has-list-bullet .has-list-bullet .has-list-bullet .list-bullet::after,
+body:not(.ul-marker-restore) .markdown-rendered .list-bullet::after,
+body:not(.ul-marker-restore) .markdown-source-view.mod-cm6 .list-bullet::after {
+  --list-bullet-radius: 50%;
+  --list-bullet-border: calc(var(--list-bullet-size) / 2) solid var(--list-marker-color);
+  width: var(--list-bullet-size-alt);
+  height: var(--list-bullet-size-alt);
+  background-color: transparent;
 }
 
-.markdown-source-view.mod-cm6 :is(.HyperMD-list-line-3, .HyperMD-list-line-7),
-.markdown-rendered ul ul ul > li:not(.task-list-item),
-.markdown-rendered ul ul ul ul ul ul ul > li:not(.task-list-item) {
-  --bullet-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6.24' y='6.24' width='11.52' height='11.52' rx='1.3' fill='black'/%3E%3C/svg%3E");
+body:not(.ul-marker-restore) .markdown-rendered .has-list-bullet .list-bullet::after,
+body:not(.ul-marker-restore) .markdown-source-view.mod-cm6 .HyperMD-list-line.HyperMD-list-line-1.cm-line div.cm-fold-indicator~span.cm-formatting .list-bullet::after,
+body:not(.ul-marker-restore) .markdown-source-view.mod-cm6 .HyperMD-list-line.HyperMD-list-line-1.cm-line>span.cm-formatting:first-of-type .list-bullet::after {
+  --list-bullet-radius: 50%;
+  --list-bullet-border: none;
+  width: var(--list-bullet-size);
+  height: var(--list-bullet-size);
+  background-color: var(--list-marker-color);
 }
 
-.markdown-source-view.mod-cm6 :is(.HyperMD-list-line-4, .HyperMD-list-line-8),
-.markdown-rendered ul ul ul ul > li:not(.task-list-item),
-.markdown-rendered ul ul ul ul ul ul ul ul > li:not(.task-list-item) {
-  --bullet-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,1.89 20.76,17.05 3.24,17.05' fill='black'/%3E%3C/svg%3E");
+body:not(.ul-marker-restore) .markdown-rendered .has-list-bullet .has-list-bullet .list-bullet::after,
+body:not(.ul-marker-restore) .markdown-source-view.mod-cm6 .HyperMD-list-line.HyperMD-list-line-2.cm-line div.cm-fold-indicator~span.cm-formatting .list-bullet::after,
+body:not(.ul-marker-restore) .markdown-source-view.mod-cm6 .HyperMD-list-line.HyperMD-list-line-2.cm-line span.cm-hmd-list-indent~span.cm-formatting .list-bullet::after {
+  --list-bullet-radius: 0;
+  --list-bullet-border: none;
+  width: var(--list-bullet-size);
+  height: var(--list-bullet-size);
+  background-color: var(--list-marker-color);
 }
 
-/* the marker: the svg is a mask over a box in the normal text color. */
-.markdown-source-view.mod-cm6 .HyperMD-list-line .list-bullet::after,
-.markdown-rendered ul > li:not(.task-list-item)::before {
-  content: "" !important;
-  width: var(--bullet-size) !important;
-  height: var(--bullet-size) !important;
-  background-color: var(--text-normal) !important;
-  -webkit-mask: var(--bullet-svg) center / contain no-repeat;
-  mask: var(--bullet-svg) center / contain no-repeat;
+body:not(.ul-marker-restore) .markdown-rendered .has-list-bullet .has-list-bullet .has-list-bullet .list-bullet::after,
+body:not(.ul-marker-restore) .markdown-source-view.mod-cm6 .HyperMD-list-line.HyperMD-list-line-3.cm-line div.cm-fold-indicator~span.cm-formatting .list-bullet::after,
+body:not(.ul-marker-restore) .markdown-source-view.mod-cm6 .HyperMD-list-line.HyperMD-list-line-3.cm-line span.cm-hmd-list-indent~span.cm-formatting .list-bullet::after {
+  --list-bullet-radius: 0;
+  --list-bullet-transform: rotate(45deg);
+  --list-bullet-border: none;
+  width: var(--list-bullet-size);
+  height: var(--list-bullet-size);
+  background-color: var(--list-marker-color);
 }
 
-/* live preview: strip the stock dot's shape, set the gap before the text. */
-.markdown-source-view.mod-cm6 .HyperMD-list-line .list-bullet::after {
-  border: none !important;
-  border-radius: 0 !important;
-  transform: none !important;
+li.is-collapsed .list-bullet:after,
+.is-collapsed~.cm-formatting-list .list-bullet:after {
+  background-color: var(--list-marker-color-collapsed) !important;
 }
 
-.markdown-source-view.mod-cm6 .HyperMD-list-line .list-bullet {
-  margin-inline-end: var(--bullet-gap) !important;
+ol>li.is-collapsed::marker,
+ul>li.is-collapsed::marker,
+.cm-s-obsidian .is-collapsed~.cm-formatting-list {
+  color: var(--list-marker-color-collapsed) !important;
 }
 
-/* reading view: hide the stock bullet and the browser's marker, then hang the
-   custom one at the same size and spacing as live preview. */
-.markdown-rendered .list-bullet::after {
-  content: none !important;
-  display: none !important;
-}
+@media (hover: hover) {
+  .list-collapse-indicator:hover~.list-bullet:after,
+  .cm-fold-indicator:hover~.list-bullet:after,
+  .list-collapse-indicator:hover~.cm-formatting-list .list-bullet:after,
+  .cm-fold-indicator:hover~.cm-formatting-list .list-bullet:after {
+    background-color: var(--list-marker-color-hover) !important;
+  }
 
-.markdown-rendered ul > li:not(.task-list-item) {
-  list-style: none !important;
-  position: relative;
-}
-
-.markdown-rendered ul > li:not(.task-list-item)::before {
-  position: absolute;
-  inset-inline-start: calc(0px - var(--bullet-size) - var(--bullet-gap));
-  top: 0.72em;
-  transform: translateY(-50%);
+  li.is-collapsed .list-collapse-indicator:hover~.list-bullet:after,
+  li.is-collapsed .cm-fold-indicator:hover~.list-bullet:after,
+  .list-collapse-indicator:hover.is-collapsed~.list-bullet:after,
+  .cm-fold-indicator:hover.is-collapsed~.list-bullet:after,
+  li.is-collapsed .list-collapse-indicator:hover~.cm-formatting-list .list-bullet:after,
+  li.is-collapsed .cm-fold-indicator:hover~.cm-formatting-list .list-bullet:after,
+  .list-collapse-indicator:hover.is-collapsed~.cm-formatting-list .list-bullet:after,
+  .cm-fold-indicator:hover.is-collapsed~.cm-formatting-list .list-bullet:after {
+    background-color: var(--list-marker-color-collapsed) !important;
+  }
 }
 
 /* light mode caret, blue from --caret-color. dark mode keeps obsidian's own.

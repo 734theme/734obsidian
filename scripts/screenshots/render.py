@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Frame Obsidian captures (capture.mjs) as macOS windows, matching the look of
+"""Frame Obsidian captures (capture.mjs) as windows, matching the look of
 734neovim's render.py: 12px corners, hairline edge, soft drop shadow, and for
-the hero a diagonal dark/light split.
+the hero a diagonal dark/light split. Traffic lights are painted only on macOS,
+where obsidian leaves that corner empty; elsewhere obsidian draws its own
+window controls and that corner holds a real icon.
 
     render.py <out.png> <dark.png> [<light.png>]
 
@@ -23,9 +25,8 @@ def smooth(size, draw):
     return big.resize(size, Image.LANCZOS)
 
 
-def window(png, variant):
-    im = Image.open(png).convert("RGBA")
-    w, h, r = *im.size, 12 * S
+def paint_lights(im):
+    h = im.size[1]
     lights = smooth(im.size, lambda d, k: [
         d.ellipse([(16 + 20 * i) * S * k, 14 * S * k, (28 + 20 * i) * S * k, 26 * S * k], fill=255)
         for i in range(3)])
@@ -34,7 +35,14 @@ def window(png, variant):
         part = Image.new("L", im.size, 0)
         part.paste(lights.crop(((16 + 20 * i) * S, 0, (29 + 20 * i) * S, h)), ((16 + 20 * i) * S, 0))
         im.paste(dot, (0, 0), part)
-    edge = Image.new("RGBA", im.size, EDGE[variant])
+
+
+def window(png, variant):
+    im = Image.open(png).convert("RGBA")
+    w, h, r = *im.size, 12 * S
+    if sys.platform == "darwin":
+        paint_lights(im)
+    edge =Image.new("RGBA", im.size, EDGE[variant])
     ring = smooth(im.size, lambda d, k: d.rounded_rectangle([0, 0, w * k - 1, h * k - 1], r * k, outline=255, width=S * k))
     im.alpha_composite(Image.composite(edge, Image.new("RGBA", im.size), ring))
     im.putalpha(smooth(im.size, lambda d, k: d.rounded_rectangle([0, 0, w * k - 1, h * k - 1], r * k, fill=255)))

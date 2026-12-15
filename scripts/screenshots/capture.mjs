@@ -19,6 +19,8 @@ const root = join(here, "../..");
 const OBSIDIAN = process.env.OBSIDIAN ?? "/Applications/Obsidian.app/Contents/MacOS/Obsidian";
 const PORT = 9300 + (variant === "dark" ? 1 : 2);
 const W = +(process.env.SHOT_W ?? 1200), H = +(process.env.SHOT_H ?? 940);
+// device pixels per CSS pixel: 2 for the README shots, 1 for the 1:1 store thumbnail
+const SCALE = +(process.env.SHOT_SCALE ?? 2);
 
 // the vault dir is named 734 so the window reads "palette - 734"
 const tmp = mkdtempSync(join(tmpdir(), "734obs-"));
@@ -77,7 +79,7 @@ try {
   };
 
   for (let i = 0; i < 150 && !(await run("!!window.app?.workspace?.layoutReady")); i++) await sleep(200);
-  await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 2, mobile: false });
+  await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: SCALE, mobile: false });
   await run(`(async () => {
     const ws = app.workspace;
     const leaf = ws.getLeaf(false);
